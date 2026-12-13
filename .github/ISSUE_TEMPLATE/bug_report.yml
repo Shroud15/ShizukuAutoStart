@@ -1,13 +1,15 @@
 name: Bug report
-description: Report a problem with Shizuku Auto Start
+description: Report a Shizuku auto-restart, watchdog, or unlock recovery problem in Shizuku Auto Start
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. Please fill in the details below — most restart problems
-        depend on the phone model, Android version and battery settings.
+        Thanks for reporting. Please fill in the details below — most Shizuku auto-restart
+        and screen-off recovery issues depend on your phone model, OEM skin (Samsung One UI,
+        Xiaomi HyperOS/MIUI, Vivo/iQOO Funtouch OS, Oppo ColorOS, OnePlus OxygenOS, Pixel),
+        Android version, and battery optimization settings.
   - type: textarea
     id: what-happened
     attributes:
@@ -20,9 +22,9 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Lock the phone
+        1. Lock the phone / turn screen off
         2. Wait ...
-        3. Unlock
+        3. Unlock (PIN/biometric or Swipe/None)
         4. Shizuku is ...
     validations:
       required: true
@@ -30,22 +32,22 @@ body:
     id: app-version
     attributes:
       label: App version
-      description: Shown at the bottom of the app / in Android settings.
+      description: Shown in Android App Info or the downloaded release APK name.
       placeholder: "1.6.3"
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: Device and Android version
-      placeholder: "e.g. Pixel 7, Android 14 (SDK 34)"
+      label: Device, OEM ROM, and Android version
+      placeholder: "e.g. Samsung S24 (One UI 7, Android 15), Xiaomi 14 (HyperOS 2), Pixel 8 (Android 16)"
     validations:
       required: true
   - type: input
     id: shizuku-version
     attributes:
-      label: Shizuku manager and version
-      description: Which manager (original Shizuku, Shizuku Next, Shizuku+, Sui, ...) and its version.
+      label: Shizuku manager / fork and version
+      description: Which manager (Shizuku Next, thedjchi/Shizuku, Shizuku+, Original Shizuku, Sui, or another fork) and its version.
       placeholder: "e.g. Shizuku Next 14.0.39-next"
     validations:
       required: true

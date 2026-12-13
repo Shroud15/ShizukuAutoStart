@@ -1,213 +1,230 @@
 # Shizuku Auto Start
 
+**No-root Android companion app that auto-restarts and keeps Shizuku alive after every screen lock and unlock** — a lightweight autostart & watchdog helper for **Shizuku Next**, **thedjchi/Shizuku**, **Shizuku+ (Shizuku Plus)**, and compatible forks.
+
 <p align="center">
-  <img src="docs/screenshots/00-banner.png" width="100%" alt="Shizuku Auto Start — keeps a Shizuku-compatible manager running after lock and unlock, with no root required" />
+  <img src="docs/screenshots/00-banner.png" width="100%" alt="Shizuku Auto Start — no-root Android autostart and watchdog helper that keeps Shizuku, Shizuku Next, and Shizuku+ running after screen lock and unlock" />
 </p>
 
-![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
-![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%2B-green.svg)
+[![Latest Release](https://img.shields.io/github/v/release/Shroud15/ShizukuAutoStart?label=release&color=blue)](https://github.com/Shroud15/ShizukuAutoStart/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Shroud15/ShizukuAutoStart/total?color=brightgreen)](https://github.com/Shroud15/ShizukuAutoStart/releases)
+[![Build](https://github.com/Shroud15/ShizukuAutoStart/actions/workflows/build.yml/badge.svg)](https://github.com/Shroud15/ShizukuAutoStart/actions/workflows/build.yml)
+![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%E2%80%9316%2B-green.svg)
+![No Root Required](https://img.shields.io/badge/root-not%20required-teal.svg)
+![Offline: Zero Internet Permission](https://img.shields.io/badge/internet%20permission-none-informational.svg)
 ![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-purple.svg)
-![minSdk 26](https://img.shields.io/badge/minSdk-26-lightgrey.svg)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-A small, standalone Android app that keeps a **Shizuku-compatible manager** running
-after the phone is locked and unlocked. It does **not** modify the Shizuku app, does
-**not** need root, and does **not** replace Shizuku — it only asks the installed manager
-to start, again and again, until the Shizuku service is actually running.
+**Shizuku Auto Start** is a free, open-source (FOSS), standalone Android utility built to fix one of the most common non-root Shizuku headaches: **Shizuku stopping or dying whenever your phone screen locks or turns off**. It requires **no root**, **no PC after initial Shizuku pairing**, and **no complex Tasker, MacroDroid, Automate, or Termux scripts**.
 
-It works with the **original Shizuku**, **Shizuku Next**, **Shizuku+** and other forks:
-the installed manager is discovered at runtime instead of being hard-coded.
+It does **not** modify your Shizuku app and does **not** replace Shizuku — it discovers every installed Shizuku-compatible manager at runtime and automatically asks it to restart (and optionally wakes its built-in watchdog) until the Shizuku service (`Shizuku.pingBinder()`) is running again.
 
-> **Not affiliated with the Shizuku project or any fork.** Shizuku is created by
-> RikkaApps; forks such as Shizuku Next and Shizuku+ are independent projects. This is a
-> companion utility.
+Works with **[Shizuku Next](https://github.com/rushiranpise/Shizuku-Next)**, **[thedjchi/Shizuku](https://github.com/thedjchi/Shizuku)**, **[Shizuku+ (Shizuku Plus)](https://github.com/thejaustin/ShizukuPlus)**, **[Original Shizuku](https://github.com/RikkaApps/Shizuku)**, **[Sui](https://github.com/RikkaApps/Sui)** (Magisk / KernelSU module), and future or renamed forks.
+
+> **Not affiliated with the official Shizuku project or any fork.** Shizuku is created by RikkaApps; forks such as Shizuku Next, thedjchi/Shizuku, and Shizuku+ are independent community projects. Shizuku Auto Start is a read-only companion utility.
+
+---
+
+## Key Features
+
+- **Automatic Shizuku restart on unlock** — listens to both `ACTION_USER_PRESENT` (PIN/pattern/biometric lock screen) and `ACTION_SCREEN_ON` when no keyguard is active (fixes **Swipe / None lock screen** devices).
+- **Persistent retry loop until alive** — retries every **10 s → 15 s → 20 s → 30 s** while unlocked until `Shizuku.pingBinder()` confirms the server is up; automatically pauses while the screen is off (no wakelock) to save battery.
+- **Instant crash & binder-death recovery** — listens to `Shizuku.OnBinderDeadListener` and `SHIZUKU_CHANGED` broadcasts so if Shizuku stops while you are using your phone, recovery begins immediately.
+- **Universal Shizuku fork discovery** — detects installed managers at runtime via the standard binder-request protocol (`rikka.shizuku.intent.action.REQUEST_BINDER`) and probes exported start/watchdog receivers instead of hard-coding a single package ID.
+- **Built-in Watchdog / Watcher integration** — supports token-free `WATCHDOG_ON` wake-ups on every retry, a one-tap **Wake the watcher now** button, and optional **Auth token** support for token-gated `.START` intents.
+- **Survives reboots & app updates** — automatically restarts its lightweight helper service on `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED`.
+- **Material 3 (Material You) Expressive UI** — dynamic colors on Android 12+, light/dark theme toggle, animated live status lamp, one-tap **Disable Battery Restrictions**, and an in-app **How to use** guide.
+- **100% offline & privacy-first** — requests **no `INTERNET` permission**, contains no ads or analytics, and stores settings strictly in local private `SharedPreferences`.
 
 ---
 
 ## Screenshots
 
-| Main screen | Automation, watchdog and token |
+| Main screen (Dark — Material You) | Automation, watchdog & auth token |
 |:---:|:---:|
-| <img src="docs/screenshots/main.png" width="280" alt="Main screen: Shizuku service running and the detected manager" /> | <img src="docs/screenshots/automation-and-token.png" width="280" alt="Automation switch, watcher options and the optional auth token card" /> |
-| **Light theme** | **Built-in guide** |
-| <img src="docs/screenshots/light-theme.png" width="280" alt="The same screen rendered in the light theme" /> | <img src="docs/screenshots/how-to-use.png" width="280" alt="The built-in How to use guide" /> |
+| <img src="docs/screenshots/main.png" width="280" alt="Shizuku Auto Start main screen showing live Shizuku service status running and detected Shizuku-Next manager" /> | <img src="docs/screenshots/automation-and-token.png" width="280" alt="Shizuku Auto Start automation toggle, watchdog watcher controls, and optional Shizuku Next START auth token card" /> |
+| **Light theme** | **Built-in How to use guide** |
+| <img src="docs/screenshots/light-theme.png" width="280" alt="Shizuku Auto Start Material 3 Expressive light theme interface on Android" /> | <img src="docs/screenshots/how-to-use.png" width="280" alt="Shizuku Auto Start built-in How to use setup guide dialog" /> |
 
 ---
 
-## The problem
+## Why Shizuku Keeps Stopping After Screen Lock or Screen Off
 
-On many phones the Shizuku server dies while the device is locked (wireless-debugging
-sockets and network access can be suspended with the screen off). When you unlock, the
-manager's own watchdog is supposed to restart the service — but it often doesn't:
+On many non-rooted Android devices (especially **Android 11–16** and aggressive OEM skins like **Samsung One UI**, **Xiaomi HyperOS / MIUI**, **Vivo / iQOO Funtouch OS & OriginOS**, **Oppo ColorOS**, **OnePlus OxygenOS**, and **Realme UI**), the Shizuku server (`shizuku_server`) often dies while the phone is locked or idle:
 
-- forks such as Shizuku Next give up after a few failed starts and need a manual
-  **Start**, and
-- on devices without a secure keyguard the unlock broadcast they listen for may never
-  arrive, so they never retry at all.
+- Wireless Debugging / Wi-Fi ADB sockets and background processes are suspended or terminated during screen-off and **Doze mode**.
+- Built-in fork watchdogs (such as in **Shizuku Next** or **thedjchi/Shizuku**) can give up after a limited number of failed restarts, leaving Shizuku stopped until you manually open the app and tap **Start**.
+- On devices with **Swipe** or **None** lock screens (no secure keyguard), Android may never emit `ACTION_USER_PRESENT`, so unlock-based triggers never run at all.
 
-Result: after lock/unlock Shizuku stays down until you open the manager.
+**Result:** After locking and unlocking your phone, apps relying on Shizuku report *"Shizuku is not running"* until you manually restart the manager.
 
-## What this app does
+---
 
-A low-priority foreground service (ongoing notification, no wakelock) watches for:
+## How Shizuku Auto Start Keeps Shizuku Running
 
-- `ACTION_USER_PRESENT` — the normal unlock event, and
-- `ACTION_SCREEN_ON` when no keyguard is showing (devices with swipe/none lock screen).
+Shizuku Auto Start runs a low-priority foreground service (`specialUse`, ongoing notification, **no wakelock**) that monitors device unlock and Shizuku binder health:
 
-On every unlock, and whenever Shizuku stops while the phone is unlocked, it asks the
-installed manager to start and then retries **every 10 s → 15 s → 20 s → 30 s, forever**,
-until `Shizuku.pingBinder()` answers as running. It pauses while the screen is off and
-resumes on the next unlock. It restarts itself after a reboot and after an app update.
+1. **Unlock detection:** Watches `ACTION_USER_PRESENT` (normal secure unlock) and `ACTION_SCREEN_ON` when no keyguard is active (Swipe/None lock screens).
+2. **Continuous backoff recovery:** Whenever you unlock — or whenever the Shizuku binder dies while unlocked — it asks every detected manager to start and retries **every 10 s → 15 s → 20 s → 30 s, indefinitely**, until `Shizuku.pingBinder()` responds.
+3. **Battery-friendly pause:** Immediately pauses retries on `ACTION_SCREEN_OFF` and resumes on the next unlock.
+4. **Auto-resume after reboot:** `BootReceiver` restarts the helper service automatically after device boot (`BOOT_COMPLETED`) and app updates (`MY_PACKAGE_REPLACED`).
 
-The interface is built with **Material 3 (Material You) and the Expressive motion
-language**: large tonal cards, bold typography, a spring-driven entrance, springy button
-presses, a status card that morphs between running and stopped, an animated loading
-indicator while a retry is pending, and an animated battery button that leaves the screen
-once the restriction is gone. Dynamic colours are used on Android 12+.
+The interface uses **Material 3 (Material You) Expressive** design: large tonal cards, spring-driven entrance and button press animations, a morphing running/stopped status card, an animated retry indicator, a compact lit green/red status lamp (tap to view live state), light/dark theme switching, and a **Disable Battery Restrictions** button that automatically hides once battery exemption is granted.
 
-The two icons in the top-right corner switch between light and dark mode and open a short
-**How to use** guide. The compact indicator beside *Shizuku service* is a solid lit button: a
-lit green or red body held inside a fully opaque rim (no inner dot and no outer glow), green
-while the service runs and red while it is stopped. Tapping it shows the current state
-in a snackbar.
-Everything else is the live status, the detected Shizuku apps and the one-time setup
-buttons.
+---
 
-## Watcher option
+## Watchdog & Watcher Options
 
-Shizuku forks such as Shizuku Next ship their own watchdog, and some users prefer the app
-to leave that watchdog alone and do the whole restart itself. Both are supported:
+Shizuku forks such as **Shizuku Next** ship their own internal watchdog. Some users want Shizuku Auto Start to wake that watchdog alongside its own restart attempts, while others prefer Shizuku Auto Start to handle restarts directly. Both modes are supported:
 
-- **Also wake Shizuku's watchdog on each retry (no token needed)** — when on, every retry
-  also sends the fork's token-free `WATCHDOG_ON` action, so the manager's watchdog probes
-  the server as well. When off, the app still asks the manager to start and still retries,
-  but it never wakes the watchdog.
-- **Wake the watcher now** — sends that watchdog action immediately, once.
+- **Also wake Shizuku's watchdog on each retry (no token needed)** — when enabled, each retry sends the manager's token-free `WATCHDOG_ON` broadcast so the fork's own watchdog also probes and revives the server. When disabled, Shizuku Auto Start still sends restart signals and keeps retrying without poking the fork's watchdog.
+- **Wake the watcher now** — immediately triggers a single watchdog wake-up broadcast on demand.
 
-The whole **Watcher** section is only shown when an installed manager actually exports a
-watchdog action, so nothing is offered for forks that do not have one.
+The **Watcher** section is displayed dynamically only when an installed Shizuku manager exports a watchdog receiver.
 
-## Which Shizuku builds it supports
+---
 
-Managers are found by asking the PackageManager which apps implement the standard
-Shizuku binder-request protocol (`rikka.shizuku.intent.action.REQUEST_BINDER`), plus the
-known application ids. Each manager is then probed for the start/watchdog broadcasts it
-really exports — so a renamed fork is handled like any other.
+## Supported Shizuku Managers & Forks
 
-| Manager | Automatic restart after unlock |
-|---|---|
-| Shizuku Next, and forks built on it (`<applicationId>.START`, `WATCHDOG_ON`) | Yes — the token-free `WATCHDOG_ON` is used; `START` is used when a token is saved |
-| Shizuku+ (`af.shizuku.plus.api`) and its compat hub | Yes when the build exports a start action; otherwise its own watchdog + the standard binder request are used |
-| Original Shizuku (`moe.shizuku.privileged.api`) | **Not possible for any third-party app.** Original Shizuku only starts on boot or from its own UI; there is no exported start intent. The helper still sends the standard binder request, keeps retrying, and offers a one-tap *open the Shizuku app* notification |
-| Sui (Magisk module) | Nothing to start — the module provides the binder itself; the helper simply detects it as running |
-| Any future fork | Yes, if it keeps the standard protocol or the usual `<applicationId>.START` / `WATCHDOG_ON` actions |
+Managers are discovered dynamically through Android's `PackageManager` by querying apps that implement the standard Shizuku binder-request protocol (`rikka.shizuku.intent.action.REQUEST_BINDER`), plus known package IDs. Each detected manager is then probed for the start and watchdog broadcast receivers it actually exports.
 
-Everything is discovered on the device: if you switch from Shizuku Next to another fork,
-the app re-scans on the next unlock and uses whatever that fork exports.
-
-## How it asks the manager to start
-
-No source changes are made to the Shizuku app; only already-exported entry points are
-used:
-
-| Route | Token required | When it is used |
+| Shizuku Manager / Fork | Automatic Restart After Unlock | How It Works |
 |---|---|---|
-| the standard binder request (`rikka.shizuku.intent.action.REQUEST_BINDER`) | no | always, to every detected manager |
-| discovered start actions such as `<package>.WATCHDOG_ON` | no | on every retry, when the watcher option is on |
-| discovered `<package>.START` | yes, when the manager requires it | only when a token is saved |
+| **[Shizuku Next](https://github.com/rushiranpise/Shizuku-Next)** & **[thedjchi/Shizuku](https://github.com/thedjchi/Shizuku)** forks (`<package>.START`, `WATCHDOG_ON`) | **Yes (Full auto-restart)** | Uses token-free `WATCHDOG_ON` out of the box; also triggers `<package>.START` when an auth token is saved |
+| **[Shizuku+ (Shizuku Plus)](https://github.com/thejaustin/ShizukuPlus)** (`af.shizuku.plus.api`) & Compat Hub | **Yes (When exported)** | Triggers any exported start/watchdog action; otherwise uses its built-in watchdog + standard binder request |
+| **[Original Shizuku](https://github.com/RikkaApps/Shizuku)** (`moe.shizuku.privileged.api`) | **Manual tap required** | **Not possible silently for any third-party app.** Original Shizuku has no exported start broadcast and only starts on boot or from its own UI. Shizuku Auto Start still sends the standard binder request, keeps monitoring, and posts a one-tap *Open the Shizuku app* notification |
+| **[Sui](https://github.com/RikkaApps/Sui)** (Magisk / KernelSU module) | **Not needed (Auto-detected)** | Sui provides the Shizuku binder directly at the system level; Shizuku Auto Start detects it as running |
+| **Any future or renamed Shizuku fork** | **Yes** | Automatically discovered on the next unlock if it implements `REQUEST_BINDER` or standard `<package>.START` / `WATCHDOG_ON` / `AUTO_START` receivers |
 
-The token is optional and only needed for forks that gate their `START` intent with one
-(Shizuku Next: **Intents** screen). Leave the field empty otherwise.
+Switching between forks (for example from Original Shizuku to Shizuku Next or Shizuku+) requires no reconfiguration — the helper re-scans on the next unlock.
 
-## Requirements
+---
 
-- Android 8.0 (API 26) or newer.
-- Any Shizuku-compatible manager installed, or the Sui Magisk module.
-- Notification permission (Android 13+).
-- One-time setup: tap **Disable Battery Restrictions** in the app (Vivo/iQOO and other
-  aggressive OEM battery managers may otherwise kill the helper service). The button
-  disappears as soon as the app is exempt.
+## How It Asks Shizuku to Start (No App Modification)
 
-## Install
+Shizuku Auto Start never patches or hooks your Shizuku manager; it strictly invokes exported automation entry points:
 
-Download `ShizukuAutoStart-v1.6.3-release.apk` (or `ShizukuAutoStart-v1.6.3-debug.apk`)
-from the latest CI artifact or the v1.6.3 release, then:
+| Signal / Broadcast | Auth Token Required? | When Sent |
+|---|---|---|
+| `rikka.shizuku.intent.action.REQUEST_BINDER` | No | Always, to every detected Shizuku manager |
+| Discovered watchdog / auto-start actions (e.g. `<package>.WATCHDOG_ON`, `AUTO_START`) | No | On every retry (when the Watcher option is enabled for watchdog actions) |
+| Discovered `<package>.START` | Yes (when gated by the fork) | Only when an auth token is saved, preventing spurious *"authentication failed"* notifications |
+
+> **Auth token tip:** The token field is optional and only required if your fork gates its bare `START` intent behind a token (for example, **Shizuku Next → Automation / Intents**). Leave it blank otherwise.
+
+---
+
+## Requirements & Installation
+
+### Requirements
+- **Android 8.0 (API 26) or newer** (tested up to Android 16 / SDK 36).
+- Any **Shizuku-compatible manager** (recommended: **Shizuku Next**, **thedjchi/Shizuku**, or **Shizuku+** for full hands-free auto-restart) or the **Sui** module.
+- **Notification permission** on Android 13+ (for the ongoing foreground service notification).
+- **Battery optimization exemption** via the in-app **Disable Battery Restrictions** button.
+
+### Download & Install APK
+
+1. Download the latest APK (`ShizukuAutoStart-vX.Y.Z-release.apk`) from **[GitHub Releases](https://github.com/Shroud15/ShizukuAutoStart/releases/latest)** (or track releases directly with **[Obtainium](https://github.com/ImranR98/Obtainium)** using this repository URL).
+2. Install the APK directly on your device, or via ADB:
 
 ```bash
 adb install -r ShizukuAutoStart-v1.6.3-release.apk
 ```
 
-Open **Shizuku Auto Start**, keep *Auto restart after unlock* enabled, check that your
-manager is listed under *Detected Shizuku apps*, paste the auth token if needed, and
-press *Disable Battery Restrictions* once.
+### Quick Setup
 
-## Build
+1. Open **Shizuku Auto Start**.
+2. Keep **Auto restart after unlock** enabled.
+3. Confirm your installed manager appears under **Detected Shizuku apps**.
+4. *(Optional)* If using **Shizuku Next** with token-protected `START` intents, copy the token from **Shizuku Next → Intents**, paste it into **Auth token**, and tap **Save token**.
+5. Tap **Disable Battery Restrictions** once and allow it so Android's battery manager doesn't kill the helper service. The button disappears automatically once granted.
 
-The project targets AGP 8.11.0, Kotlin 1.9.22, compileSdk 36, targetSdk 34, minSdk 26,
-Java 17.
+---
+
+## OEM Tips, Troubleshooting & FAQ
+
+### Recommended OEM Battery Settings (Samsung, Xiaomi, Vivo, Oppo/OnePlus)
+To prevent Android OEM task killers from stopping either **Shizuku Auto Start** or your Shizuku manager in the background:
+
+- **Samsung (One UI):** Set Battery usage to **Unrestricted** for both Shizuku Auto Start and your Shizuku manager, add them to **Never sleeping apps**, and optionally lock your Shizuku app in Recents (*Keep open*).
+- **Xiaomi / Redmi / POCO (HyperOS / MIUI):** Set Battery saver to **No restrictions**, enable **Autostart** in App Info, and lock the app in Recents.
+- **Vivo / iQOO (Funtouch OS / OriginOS):** Tap **Disable Battery Restrictions** in the app and allow **High background power usage** / **Autostart**.
+- **Oppo / OnePlus / Realme (ColorOS / OxygenOS / Realme UI):** Enable **Allow background activity** and **Allow auto-launch** in App Info.
+
+### Frequently Asked Questions
+
+- **Does Shizuku Auto Start work without root or a PC?**
+  Yes. It is a 100% rootless Android app designed specifically for Wireless Debugging / Wi-Fi ADB Shizuku setups. You only need to pair your Shizuku manager once as usual.
+- **Can this replace Tasker, MacroDroid, Automate, or Termux scripts for restarting Shizuku?**
+  Yes. Instead of maintaining custom intent macros, shell scripts, or polling loops, Shizuku Auto Start handles unlock detection, binder-death listening, watchdog triggers, and backoff retries natively with minimal battery use.
+- **Why doesn't Original Shizuku (RikkaApps) restart automatically without tapping?**
+  Upstream Original Shizuku does not export an automation `START` or `WATCHDOG_ON` receiver, so no third-party app can silently start it without root. Shizuku Auto Start still monitors it and shows a one-tap notification to open Shizuku. For fully automatic hands-free restarts, use a compatible fork such as **Shizuku Next** or **Shizuku+**.
+- **Nothing happens after I unlock my phone (Swipe or None lock screen).**
+  Some launchers and non-secure lock screens never broadcast `ACTION_USER_PRESENT`; Shizuku Auto Start also listens to `ACTION_SCREEN_ON` when unlocked. Check the ongoing notification — it shows the live state and countdown to the next retry.
+- **Retries stop after the phone sits idle.**
+  Your OEM battery manager killed the background service. Tap **Disable Battery Restrictions** inside the app and check the OEM settings above.
+- **Shizuku still doesn't come back on Shizuku Next.**
+  Check if Shizuku Next requires an auth token on its **Intents** screen, paste it into the **Auth token** card, and make sure your device's Wireless Debugging / TCP mode configuration in Shizuku Next can start cleanly.
+- **I don't see the status notification.**
+  Grant the **Notifications** permission to Shizuku Auto Start in Android App Info (required on Android 13+).
+
+---
+
+## Build from Source
+
+The project uses **AGP 8.11.0**, **Kotlin 1.9.22**, `compileSdk 36`, `targetSdk 34`, `minSdk 26`, and **Java 17**.
 
 ```bash
-./gradlew assembleDebug    # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease  # app/build/outputs/apk/release/app-release.apk
+./gradlew testDebugUnitTest  # Run unit tests (action classifier & signal selection)
+./gradlew assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease    # app/build/outputs/apk/release/app-release.apk
 ```
 
-`assembleRelease` always produces an installable APK: it is signed with a private release
-key when the `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and
-`RELEASE_KEY_PASSWORD` Gradle properties are set (for example in `~/.gradle/gradle.properties`
-or CI secrets), and falls back to the debug key otherwise. Keep a private keystore out of
-this repository.
+`assembleRelease` always produces an installable APK: it signs with a private release keystore when `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD` Gradle properties are set (for example in `~/.gradle/gradle.properties` or GitHub Actions secrets), and falls back to the debug keystore otherwise. Never commit a private keystore to the repository.
 
-On Termux/on-device toolchains without the wrapper, the installed `gradle` (8.14+) works
-the same way. A GitHub Actions workflow runs the unit tests and builds both the debug and
-the release APK on every push and pull request to `main`, and attaches them to a release
-as `ShizukuAutoStart-v<version>-debug.apk` and `ShizukuAutoStart-v<version>-release.apk`
-when a `v*` tag is pushed.
+On Termux or on-device Android toolchains without the wrapper, an installed `gradle` (8.14+) works identically. The [GitHub Actions CI workflow](.github/workflows/build.yml) runs unit tests and builds both APKs on every push and pull request to `main`, and automatically attaches `ShizukuAutoStart-v<version>-debug.apk` and `ShizukuAutoStart-v<version>-release.apk` to releases on `v*` tags.
 
-Unit tests cover the action classifier and the signal selection:
+---
 
-```bash
-./gradlew testDebugUnitTest
-```
+## Project Structure
 
-## Project structure
-
-```
+```text
 app/
   src/main/AndroidManifest.xml
   src/main/java/com/helper/shizukuautostart/
-    App.kt                applies the saved theme and Material You dynamic colours
-    MainActivity.kt       Material 3 Expressive screen, live status, expressiveness
-    RestartService.kt     foreground service: unlock detection + retry loop
-    ShizukuManagers.kt    discovers Shizuku managers and their start actions
-    StatusButtonView.kt   the compact lit status lamp, drawn as a custom view
-    BootReceiver.kt       restarts the service after boot / app update
-  src/main/res/layout/    activity_main.xml (Material 3 layout)
-  src/main/res/values*/   strings and themes for light and dark mode
-  src/main/res/drawable/  vector icons
-  src/test/java/...       unit tests for the fork action logic
-build.gradle              top-level plugin versions
-settings.gradle           module and repository configuration
-.github/workflows/        CI: builds both APKs and attaches them to v* releases
-docs/screenshots/         README banner and screenshots, captured on a real device
+    App.kt                Applies saved light/dark theme and Material You dynamic colors
+    MainActivity.kt       Material 3 Expressive UI, live binder status, watcher & token controls
+    RestartService.kt     Foreground service: unlock & binder-death listeners + retry loop
+    ShizukuManagers.kt    Runtime discovery of Shizuku managers and exported start/watchdog actions
+    StatusButtonView.kt   Compact lit green/red status lamp custom view
+    BootReceiver.kt       Restarts the helper service after reboot or app update
+  src/main/res/layout/    activity_main.xml (Material 3 Expressive layout)
+  src/main/res/values*/   Localized strings and day/night Material 3 themes
+  src/main/res/drawable/  Adaptive launcher icon and vector icons
+  src/test/java/...       Unit tests for Shizuku fork action discovery and token gating
+.github/
+  ISSUE_TEMPLATE/         Bug report and feature request templates
+  workflows/build.yml     CI workflow: unit tests + debug/release APK builds & releases
+docs/screenshots/         README banner and real-device screenshots
 ```
 
-## Troubleshooting
+---
 
-- **Nothing happens after unlock.** Some launch-on-unlock launchers/skins do not send
-  `USER_PRESENT`; the app also listens for screen-on with no keyguard. Check the ongoing
-  notification — it always shows the current state and the countdown to the next attempt.
-- **Retries stop after the phone has been idle.** The OEM battery manager killed the
-  service. Use *Disable Battery Restrictions*.
-- **A manager is not listed.** It does not export any of the known start actions. The app
-  will still send the standard binder request and show *manual start needed* — that
-  manager (e.g. original Shizuku) can only be started from its own UI.
-- **Shizuku still does not come back.** Shizuku Next may have the token requirement on:
-  copy the token from **Shizuku Next → Intents** into the app.
-- **Notification missing.** Allow notifications for the app on Android 13+.
+## Privacy & Security
 
-## Privacy
+Shizuku Auto Start is completely local and offline:
+- **Zero `INTERNET` permission** in `AndroidManifest.xml`
+- **No analytics, no tracking, no ads**
+- All configuration (enabled switch, watcher preference, optional auth token, theme choice) stays strictly in the app's private `SharedPreferences`.
 
-No analytics, no ads, no network permission. All state (enable flag, optional token) is
-stored in the app's private `SharedPreferences`.
+For vulnerability reporting, see [SECURITY.md](SECURITY.md).
+
+---
+
+## Contributing & Changelog
+
+- See [CHANGELOG.md](CHANGELOG.md) for the full version history.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## License
 

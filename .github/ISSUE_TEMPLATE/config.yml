@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Original Shizuku issues
+  - name: Original Shizuku issues (RikkaApps)
     url: https://github.com/RikkaApps/Shizuku/issues
-    about: Problems with the original Shizuku app or its ADB service belong upstream.
-  - name: Shizuku Next issues
+    about: Problems with the original Shizuku app or its ADB/Wireless Debugging server belong upstream.
+  - name: Shizuku Next issues (rushiranpise)
     url: https://github.com/rushiranpise/Shizuku-Next/issues
-    about: Problems with Shizuku Next (the service, ADB, wireless debugging) belong upstream.
+    about: Problems with Shizuku Next (the service, ADB, wireless debugging, or built-in watchdog) belong upstream.
+  - name: Shizuku+ issues (thejaustin)
+    url: https://github.com/thejaustin/ShizukuPlus/issues
+    about: Problems with Shizuku+ (Shizuku Plus) or its Compat Hub belong upstream.

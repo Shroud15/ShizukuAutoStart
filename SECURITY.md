@@ -1,8 +1,8 @@
-# Security Policy
+# Security Policy — Shizuku Auto Start
 
 ## Supported versions
 
-Only the latest release of Shizuku Auto Start receives fixes.
+Only the latest release of **Shizuku Auto Start** receives security fixes.
 
 ## Reporting a vulnerability
 
@@ -19,7 +19,9 @@ fix before public disclosure.
 
 ## Scope
 
-Shizuku Auto Start is a local-only utility: it requests no network permission, collects
-no telemetry, and stores only its enable flag and an optional auth token in the app's
-private `SharedPreferences`. Reports about the Shizuku service itself belong to the
-upstream Shizuku / Shizuku Next projects.
+**Shizuku Auto Start** is an offline, no-root Android utility: it requests **no `INTERNET`
+or network permission**, collects no telemetry or analytics, and stores only its settings
+(enable flag, watcher toggle, theme preference, and optional `START` intent auth token) in
+the app's private `SharedPreferences`. Vulnerabilities in the Shizuku server or Wireless
+Debugging daemon itself belong to the upstream Shizuku, Shizuku Next, thedjchi/Shizuku,
+or Shizuku+ projects.

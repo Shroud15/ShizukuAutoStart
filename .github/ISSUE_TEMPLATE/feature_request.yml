@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement for Shizuku Auto Start
+description: Suggest an improvement, new Shizuku fork support, or automation option for Shizuku Auto Start
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
@@ -7,7 +7,7 @@ body:
     id: problem
     attributes:
       label: What problem would this solve?
-      description: Describe the situation where the app currently does not help.
+      description: Describe the Shizuku manager, OEM behavior, or unlock/watchdog scenario where the app currently does not help.
     validations:
       required: true
   - type: textarea
