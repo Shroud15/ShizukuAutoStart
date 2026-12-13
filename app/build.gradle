@@ -12,8 +12,8 @@ android {
         applicationId "com.helper.shizukuautostart"
         minSdk 26
         targetSdk 34
-        versionCode 10
-        versionName "1.6.3"
+        versionCode 11
+        versionName "1.6.4"
     }
 
     def hasReleaseKeystore = project.hasProperty('RELEASE_STORE_FILE')
@@ -49,6 +49,13 @@ android {
 
     buildFeatures {
         viewBinding true
+    }
+
+    dependenciesInfo {
+        // Omit Google Play's encrypted dependency metadata block from APKs/AABs
+        // so IzzyOnDroid and F-Droid security scanners can verify clean FOSS builds.
+        includeInApk = false
+        includeInBundle = false
     }
 }
 

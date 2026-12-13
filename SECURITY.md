@@ -25,3 +25,10 @@ or network permission**, collects no telemetry or analytics, and stores only its
 the app's private `SharedPreferences`. Vulnerabilities in the Shizuku server or Wireless
 Debugging daemon itself belong to the upstream Shizuku, Shizuku Next, thedjchi/Shizuku,
 or Shizuku+ projects.
+
+## Release APK Signing Verification
+
+Official release APKs from `v1.6.4` onward are signed with the project's production release certificate:
+
+- **SHA-256 fingerprint:** `56:58:D6:5E:CB:0B:C3:44:DA:9F:DF:59:94:77:25:8F:9B:1F:54:32:8B:AC:67:63:11:EF:47:D6:4B:DA:5A:7F`
+- Every tagged GitHub Release also includes a `SHA256SUMS.txt` file for verifying APK integrity.

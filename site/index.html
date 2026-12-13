@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shizuku Auto Start — No-Root Shizuku Auto-Restart &amp; Watchdog Helper for Android</title>
+  <meta name="description" content="Free, open-source no-root Android companion app that auto-restarts and keeps Shizuku alive after screen lock/unlock. Supports Shizuku Next, thedjchi/Shizuku, Shizuku+, and forks." />
+  <meta name="keywords" content="Shizuku Auto Start, Shizuku autostart, Shizuku auto restart, keep Shizuku alive, Shizuku watchdog, Shizuku stops after screen off, Shizuku Next, thedjchi Shizuku, Shizuku Plus, Wireless Debugging, Android no root, Material 3, FOSS" />
+  <meta name="author" content="Shroud15" />
+  <meta name="theme-color" content="#070B16" />
+  <link rel="canonical" href="https://shroud15.github.io/ShizukuAutoStart/" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://shroud15.github.io/ShizukuAutoStart/" />
+  <meta property="og:title" content="Shizuku Auto Start — No-Root Shizuku Auto-Restart &amp; Watchdog Helper" />
+  <meta property="og:description" content="Keep your Shizuku service alive after every screen lock and unlock. Works with Shizuku Next, thedjchi/Shizuku, Shizuku+, Sui &amp; forks. Offline, zero internet permission, Material 3." />
+  <meta property="og:image" content="https://shroud15.github.io/ShizukuAutoStart/assets/00-banner.png" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="800" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Shizuku Auto Start — Keep Shizuku Alive After Lock/Unlock" />
+  <meta name="twitter:description" content="No-root Android autostart &amp; watchdog companion app for Shizuku Next, thedjchi/Shizuku, Shizuku+, and forks. Offline, Material 3, Apache-2.0." />
+  <meta name="twitter:image" content="https://shroud15.github.io/ShizukuAutoStart/assets/00-banner.png" />
+
+  <!-- Structured Data: SoftwareApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Shizuku Auto Start",
+    "alternateName": ["ShizukuAutoStart", "Shizuku Autostart Helper"],
+    "description": "Free, open-source, no-root Android companion app that automatically restarts and keeps Shizuku-compatible managers (Shizuku Next, thedjchi/Shizuku, Shizuku+, and forks) running after every screen lock and unlock.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Android 8.0+",
+    "softwareVersion": "1.6.4",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "url": "https://shroud15.github.io/ShizukuAutoStart/",
+    "downloadUrl": "https://github.com/Shroud15/ShizukuAutoStart/releases/latest",
+    "codeRepository": "https://github.com/Shroud15/ShizukuAutoStart",
+    "image": "https://shroud15.github.io/ShizukuAutoStart/assets/00-banner.png",
+    "screenshot": [
+      "https://shroud15.github.io/ShizukuAutoStart/assets/main.png",
+      "https://shroud15.github.io/ShizukuAutoStart/assets/automation-and-token.png",
+      "https://shroud15.github.io/ShizukuAutoStart/assets/light-theme.png",
+      "https://shroud15.github.io/ShizukuAutoStart/assets/how-to-use.png"
+    ],
+    "author": {
+      "@type": "Person",
+      "name": "Shroud15",
+      "url": "https://github.com/Shroud15"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <!-- Structured Data: FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does Shizuku stop running when my phone screen locks or turns off?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On many Android 11–16 devices and OEM skins (Samsung One UI, Xiaomi HyperOS/MIUI, Vivo/iQOO Funtouch OS, Oppo ColorOS, OnePlus OxygenOS), Wireless Debugging sockets and background processes are suspended during Doze mode or screen-off. Built-in watchdogs may give up after a few retries or fail on Swipe/None lock screens where ACTION_USER_PRESENT is never broadcast. Shizuku Auto Start listens for both unlock and screen-on events and retries until Shizuku.pingBinder() responds."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Shizuku Auto Start require root or a PC?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Shizuku Auto Start is a 100% rootless, offline Android app built for Wireless Debugging / Wi-Fi ADB setups. It requests zero internet permission and requires no PC after your Shizuku manager is paired."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which Shizuku managers and forks are supported?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Shizuku Auto Start dynamically discovers installed managers at runtime. It supports Shizuku Next, thedjchi/Shizuku forks, Shizuku+ (Shizuku Plus), Sui (Magisk/KernelSU module detection), Original Shizuku (RikkaApps), and future or renamed forks."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can Shizuku Auto Start restart Original Shizuku (RikkaApps) silently?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No third-party app can silently start Original Shizuku without root because it does not export a start or watchdog broadcast receiver. Shizuku Auto Start still monitors it and posts a one-tap notification to open Shizuku. For fully automatic hands-free restarts, use a compatible fork such as Shizuku Next or Shizuku+."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can this replace Tasker, MacroDroid, or Termux scripts for keeping Shizuku alive?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Shizuku Auto Start handles unlock detection (including Swipe/None lock screens), Shizuku binder-death listeners, token-free WATCHDOG_ON wake-ups, optional START auth tokens, and battery-friendly screen-off pausing natively without writing scripts or macros."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #070B16;
+      --bg-card: #0D1428;
+      --bg-card-alt: #101A33;
+      --border: rgba(147, 180, 255, 0.16);
+      --border-strong: rgba(147, 180, 255, 0.30);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --accent: #5B7CFF;
+      --accent-soft: #93B4FF;
+      --green: #22C55E;
+      --violet: #A78BFA;
+      --amber: #F59E0B;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(67, 100, 255, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.12), transparent 40%),
+        radial-gradient(circle at 75% 85%, rgba(34, 197, 94, 0.08), transparent 40%),
+        radial-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px);
+      background-size: auto, auto, auto, 28px 28px;
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent-soft); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header / Nav */
+    header {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: rgba(7, 11, 22, 0.78);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font-size: 0.94rem;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 40px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(15, 28, 54, 0.9);
+      border: 1px solid rgba(79, 116, 255, 0.45);
+      color: #7DD3FC;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+    h1 span {
+      background: linear-gradient(180deg, #E2ECFF 0%, #93B4FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .lead {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      font-size: 1.12rem;
+      color: var(--muted);
+    }
+    .lead strong { color: var(--text); font-weight: 600; }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary {
+      background: linear-gradient(135deg, #4364FF 0%, #5B7CFF 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(67, 100, 255, 0.35);
+    }
+    .btn-obtainium {
+      background: rgba(167, 139, 250, 0.14);
+      color: #DDD6FE;
+      border: 1px solid rgba(167, 139, 250, 0.42);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .banner-wrap {
+      margin: 0 auto;
+      max-width: 960px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72);
+    }
+    .banner-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Sections */
+    section {
+      padding: 52px 0;
+    }
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .section-sub {
+      color: var(--muted);
+      max-width: 700px;
+      margin-bottom: 28px;
+    }
+
+    /* Feature Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(16, 26, 51, 0.85) 0%, rgba(11, 18, 36, 0.92) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .card h3 {
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p {
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+    .pill-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: rgba(13, 20, 40, 0.88);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      color: var(--accent-soft);
+      font-weight: 600;
+      background: rgba(91, 124, 255, 0.08);
+    }
+    td { color: var(--muted); }
+    td strong { color: var(--text); }
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tag-yes { background: rgba(34, 197, 94, 0.14); color: #86EFAC; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .tag-cond { background: rgba(91, 124, 255, 0.15); color: #BFDBFE; border: 1px solid rgba(91, 124, 255, 0.38); }
+    .tag-manual { background: rgba(245, 158, 11, 0.14); color: #FDE68A; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    /* Screenshots */
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+    }
+    .shot {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+    }
+    .shot img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .shot figcaption {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* FAQ */
+    .faq {
+      display: grid;
+      gap: 12px;
+    }
+    details {
+      background: rgba(13, 20, 40, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    summary::after {
+      content: "+";
+      color: var(--accent-soft);
+      font-size: 1.25rem;
+      font-weight: 400;
+    }
+    details[open] summary::after { content: "−"; }
+    details p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #E2E8F0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="assets/icon.png" alt="Shizuku Auto Start app icon" />
+        <span>Shizuku Auto Start</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#compatibility">Forks</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#oem">OEM Tips</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/Shroud15/ShizukuAutoStart">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="dot"></span>
+        <span>Open-Source Android App · No Root · Zero Internet Permission</span>
+      </div>
+      <h1>Shizuku <span>Auto Start</span></h1>
+      <p class="lead">
+        Keep your Shizuku service alive after every screen lock and unlock on Android — without root, a PC, or Tasker/MacroDroid scripts. Works with <strong>Shizuku Next</strong>, <strong>thedjchi/Shizuku</strong>, <strong>Shizuku+</strong>, <strong>Sui</strong>, and compatible forks.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Shroud15/ShizukuAutoStart/releases/latest">
+          Download Latest APK
+        </a>
+        <a class="btn btn-obtainium" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22com.helper.shizukuautostart%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FShroud15%2FShizukuAutoStart%22%2C%22author%22%3A%22Shroud15%22%2C%22name%22%3A%22Shizuku%20Auto%20Start%22%7D">
+          Get it on Obtainium
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/Shroud15/ShizukuAutoStart">
+          Source Code on GitHub
+        </a>
+      </div>
+      <div class="banner-wrap">
+        <img src="assets/00-banner.png" alt="Shizuku Auto Start — no-root Android autostart and watchdog companion app banner" width="1600" height="800" />
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Built to Fix Shizuku Dying on Screen Off</h2>
+      <p class="section-sub">
+        Wireless Debugging and background ADB servers frequently stop during lock/Doze mode on modern Android (Android 11–16+). Shizuku Auto Start recovers your manager automatically on unlock without modifying Shizuku.
+      </p>
+      <div class="grid">
+        <article class="card">
+          <h3><span class="pill-dot" style="background: var(--green);"></span>Unlock &amp; No-Keyguard Detection</h3>
+          <p>Watches both <code>ACTION_USER_PRESENT</code> (PIN/biometric) and <code>ACTION_SCREEN_ON</code> when unlocked — fixing Swipe and None lock screens that built-in watchdogs miss.</p>
+        </article>
+        <article class="card">
+          <h3><span class="pill-dot" style="background: var(--accent);"></span>Persistent Backoff Retries</h3>
+          <p>Retries every <code>10s → 15s → 20s → 30s</code> until <code>Shizuku.pingBinder()</code> answers as running, pausing cleanly while the screen is off with no wakelock.</p>
+        </article>
+        <article class="card">
+          <h3><span class="pill-dot" style="background: #38BDF8;"></span>Watchdog &amp; Auth Token Support</h3>
+          <p>Sends token-free <code>WATCHDOG_ON</code> nudges on each retry (with a one-tap <em>Wake the watcher now</em> button) plus optional Auth token support for gated <code>.START</code> intents.</p>
+        </article>
+        <article class="card">
+          <h3><span class="pill-dot" style="background: var(--violet);"></span>Universal Runtime Fork Discovery</h3>
+          <p>Discovers any installed Shizuku-compatible manager via <code>REQUEST_BINDER</code> and probes real exported receivers — switching forks needs zero reconfiguration.</p>
+        </article>
+        <article class="card">
+          <h3><span class="pill-dot" style="background: #F472B6;"></span>Material 3 Expressive UI</h3>
+          <p>Dynamic Material You colors on Android 12+, light/dark toggle, live green/red status lamp, built-in setup guide, and one-tap <em>Disable Battery Restrictions</em>.</p>
+        </article>
+        <article class="card">
+          <h3><span class="pill-dot" style="background: var(--amber);"></span>100% Offline &amp; Privacy-First</h3>
+          <p>Zero <code>INTERNET</code> permission, no ads, no analytics, production-signed FOSS releases under Apache-2.0, and clean APK builds with encrypted Google Play metadata disabled.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="compatibility">
+      <h2>Supported Shizuku Managers &amp; Forks</h2>
+      <p class="section-sub">
+        Shizuku Auto Start never modifies your Shizuku installation — it strictly uses already-exported automation and binder protocols.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Manager / Fork</th>
+              <th>Auto-Restart</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><a href="https://github.com/rushiranpise/Shizuku-Next">Shizuku Next</a> &amp; <a href="https://github.com/thedjchi/Shizuku">thedjchi/Shizuku</a></strong></td>
+              <td><span class="tag tag-yes">Full Auto-Restart</span></td>
+              <td>Uses token-free <code>WATCHDOG_ON</code> automatically; also sends <code>.START</code> when an optional auth token is saved.</td>
+            </tr>
+            <tr>
+              <td><strong><a href="https://github.com/thejaustin/ShizukuPlus">Shizuku+ (Shizuku Plus)</a></strong> (<code>af.shizuku.plus.api</code>)</td>
+              <td><span class="tag tag-cond">Exported Actions</span></td>
+              <td>Triggers exported start/watchdog broadcasts when present; otherwise combines its own watchdog with standard binder requests.</td>
+            </tr>
+            <tr>
+              <td><strong><a href="https://github.com/RikkaApps/Sui">Sui</a> (Magisk / KernelSU)</strong></td>
+              <td><span class="tag tag-yes">Auto-Detected</span></td>
+              <td>Sui provides the Shizuku binder natively; Shizuku Auto Start detects it as running automatically.</td>
+            </tr>
+            <tr>
+              <td><strong><a href="https://github.com/RikkaApps/Shizuku">Original Shizuku</a></strong> (<code>moe.shizuku.privileged.api</code>)</td>
+              <td><span class="tag tag-manual">Manual Tap</span></td>
+              <td>No third-party app can silently start Original Shizuku (it exports no start intent). The helper monitors it and posts a one-tap notification to open Shizuku.</td>
+            </tr>
+            <tr>
+              <td><strong>Future / Renamed Forks</strong></td>
+              <td><span class="tag tag-yes">Auto-Discovered</span></td>
+              <td>Discovered on the next unlock if the fork keeps <code>REQUEST_BINDER</code> or standard <code>START</code> / <code>WATCHDOG_ON</code> / <code>AUTO_START</code> actions.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <h2>Screenshots</h2>
+      <p class="section-sub">Captured on a real Android device running Material 3 Expressive dynamic theming.</p>
+      <div class="shots">
+        <figure class="shot">
+          <img src="assets/main.png" alt="Shizuku Auto Start dark theme main screen showing Shizuku service running" loading="lazy" />
+          <figcaption>Live status &amp; detected manager</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/automation-and-token.png" alt="Automation toggle, watchdog watcher section, and optional auth token card" loading="lazy" />
+          <figcaption>Automation, watcher &amp; token</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/light-theme.png" alt="Shizuku Auto Start light theme Material 3 interface" loading="lazy" />
+          <figcaption>Light theme (Material You)</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/how-to-use.png" alt="Built-in How to use setup guide dialog" loading="lazy" />
+          <figcaption>Built-in setup guide</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="oem">
+      <h2>Recommended OEM Battery Settings</h2>
+      <p class="section-sub">Exempt both Shizuku Auto Start (via the in-app <strong>Disable Battery Restrictions</strong> button) and your Shizuku manager on aggressive OEM ROMs:</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Samsung (One UI)</h3>
+          <p>Set Battery usage to <strong>Unrestricted</strong>, add both apps to <strong>Never sleeping apps</strong>, and lock your Shizuku manager in Recents (<em>Keep open</em>).</p>
+        </article>
+        <article class="card">
+          <h3>Xiaomi / Redmi / POCO (HyperOS / MIUI)</h3>
+          <p>Set Battery saver to <strong>No restrictions</strong>, enable <strong>Autostart</strong> in App Info, and lock your Shizuku manager in Recents.</p>
+        </article>
+        <article class="card">
+          <h3>Vivo / iQOO (Funtouch OS / OriginOS)</h3>
+          <p>Tap <strong>Disable Battery Restrictions</strong> in the app and allow <strong>High background power usage</strong> and <strong>Autostart</strong>.</p>
+        </article>
+        <article class="card">
+          <h3>Oppo / OnePlus / Realme</h3>
+          <p>Enable <strong>Allow background activity</strong> and <strong>Allow auto-launch</strong> in App Info for ColorOS, OxygenOS, and Realme UI.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq">
+        <details open>
+          <summary>Why does Shizuku stop when my screen locks or turns off?</summary>
+          <p>Android OEM battery managers and Doze mode frequently suspend Wireless Debugging sockets or kill <code>shizuku_server</code> while the display is off. Built-in watchdogs may give up after a few attempts or miss unlocks on Swipe/None lock screens. Shizuku Auto Start retries on every unlock until <code>Shizuku.pingBinder()</code> succeeds.</p>
+        </details>
+        <details>
+          <summary>Does Shizuku Auto Start work without root or a PC?</summary>
+          <p>Yes. It is designed for non-rooted Android 8.0–16+ devices using Wireless Debugging / Wi-Fi ADB, requires zero root privileges, and needs no PC once your Shizuku manager is paired.</p>
+        </details>
+        <details>
+          <summary>Does it replace Tasker, MacroDroid, or Termux scripts?</summary>
+          <p>Yes. Instead of configuring custom broadcast intents, auth tokens, or background shell loops, Shizuku Auto Start handles unlock detection, binder-death recovery, and watchdog nudges natively.</p>
+        </details>
+        <details>
+          <summary>How do I verify APK integrity and updates?</summary>
+          <p>Every GitHub Release from <code>v1.6.4</code> onward includes a production-signed release APK and a <code>SHA256SUMS.txt</code> file. You can also track updates automatically via <strong>Obtainium</strong> using the button at the top of this page.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div>
+        <strong>Shizuku Auto Start</strong> · Licensed under <a href="https://github.com/Shroud15/ShizukuAutoStart/blob/main/LICENSE">Apache-2.0</a> · Not affiliated with RikkaApps or upstream forks.
+      </div>
+      <div>
+        <a href="https://github.com/Shroud15/ShizukuAutoStart/releases">Releases</a> ·
+        <a href="https://github.com/Shroud15/ShizukuAutoStart/discussions">Discussions</a> ·
+        <a href="https://github.com/Shroud15/ShizukuAutoStart/issues">Issues</a> ·
+        <a href="https://github.com/Shroud15/ShizukuAutoStart/blob/main/SECURITY.md">Security</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

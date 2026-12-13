@@ -1,0 +1,16 @@
+Shizuku Auto Start is a free, open-source, no-root Android companion app that automatically restarts and keeps your Shizuku-compatible manager running after every screen lock and unlock.
+
+On many Android 11–16 devices and OEM skins (Samsung One UI, Xiaomi HyperOS/MIUI, Vivo/iQOO Funtouch OS, Oppo ColorOS, OnePlus OxygenOS, Realme UI), the Shizuku wireless debugging service stops while the phone is locked or in Doze mode. Built-in watchdogs often give up after a few retries or fail on Swipe/None lock screens where ACTION_USER_PRESENT is never broadcast.
+
+Key features:
+• Automatic Shizuku restart after every unlock (supports PIN/biometric and Swipe/None lock screens)
+• Persistent retry loop (10s → 15s → 20s → 30s) until Shizuku.pingBinder() responds, pausing while screen is off (no wakelock)
+• Instant binder-death and SHIZUKU_CHANGED recovery while unlocked
+• Dynamic runtime discovery for Shizuku Next, thedjchi/Shizuku, Shizuku+ (Shizuku Plus), Sui (Magisk/KernelSU), Original Shizuku, and future forks
+• Optional Watchdog / Watcher control (token-free WATCHDOG_ON wake-ups + one-tap Wake the watcher now)
+• Optional Auth token card for forks that gate bare START intents (e.g. Shizuku Next Intents)
+• Auto-resumes after reboot and app updates
+• Material 3 (Material You) Expressive UI with light/dark mode, live status lamp, and one-tap Disable Battery Restrictions
+• 100% offline and privacy-first: zero INTERNET permission, no ads, no analytics
+
+Note: Original Shizuku (RikkaApps) has no exported automation start broadcast, so no third-party app can silently start it without root. Shizuku Auto Start still monitors it and offers a one-tap notification to open the Shizuku app. For full hands-free automatic restarts, use a compatible fork such as Shizuku Next or Shizuku+.

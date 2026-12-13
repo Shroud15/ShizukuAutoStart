@@ -1,0 +1,3 @@
+• Production-signed release APKs (users upgrading from debug-signed v1.6.3 need to uninstall v1.6.3 once first).
+• Disabled Google Play encrypted dependenciesInfo block for clean IzzyOnDroid / F-Droid FOSS verification.
+• Added Fastlane metadata, SHA-256 release checksums, and Obtainium one-tap install support.

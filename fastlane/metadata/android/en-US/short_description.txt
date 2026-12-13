@@ -1,0 +1,1 @@
+Auto-restart & keep Shizuku alive after unlock (Shizuku Next, Shizuku+, forks)

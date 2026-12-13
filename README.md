@@ -9,6 +9,8 @@
 [![Latest Release](https://img.shields.io/github/v/release/Shroud15/ShizukuAutoStart?label=release&color=blue)](https://github.com/Shroud15/ShizukuAutoStart/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Shroud15/ShizukuAutoStart/total?color=brightgreen)](https://github.com/Shroud15/ShizukuAutoStart/releases)
 [![Build](https://github.com/Shroud15/ShizukuAutoStart/actions/workflows/build.yml/badge.svg)](https://github.com/Shroud15/ShizukuAutoStart/actions/workflows/build.yml)
+[![Website](https://img.shields.io/badge/website-shroud15.github.io-5B7CFF.svg)](https://shroud15.github.io/ShizukuAutoStart/)
+[![Obtainium](https://img.shields.io/badge/Obtainium-Get%20App-8B5CF6.svg)](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22com.helper.shizukuautostart%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FShroud15%2FShizukuAutoStart%22%2C%22author%22%3A%22Shroud15%22%2C%22name%22%3A%22Shizuku%20Auto%20Start%22%7D)
 ![Platform: Android 8.0+](https://img.shields.io/badge/platform-Android%208.0%E2%80%9316%2B-green.svg)
 ![No Root Required](https://img.shields.io/badge/root-not%20required-teal.svg)
 ![Offline: Zero Internet Permission](https://img.shields.io/badge/internet%20permission-none-informational.svg)
@@ -124,12 +126,14 @@ Shizuku Auto Start never patches or hooks your Shizuku manager; it strictly invo
 
 ### Download & Install APK
 
-1. Download the latest APK (`ShizukuAutoStart-vX.Y.Z-release.apk`) from **[GitHub Releases](https://github.com/Shroud15/ShizukuAutoStart/releases/latest)** (or track releases directly with **[Obtainium](https://github.com/ImranR98/Obtainium)** using this repository URL).
+1. Download the latest production-signed release APK (`ShizukuAutoStart-v1.6.4-release.apk`) from **[GitHub Releases](https://github.com/Shroud15/ShizukuAutoStart/releases/latest)** — or add it with one tap in **[Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%7B%22id%22%3A%22com.helper.shizukuautostart%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FShroud15%2FShizukuAutoStart%22%2C%22author%22%3A%22Shroud15%22%2C%22name%22%3A%22Shizuku%20Auto%20Start%22%7D)** for automatic updates.
 2. Install the APK directly on your device, or via ADB:
 
 ```bash
-adb install -r ShizukuAutoStart-v1.6.3-release.apk
+adb install -r ShizukuAutoStart-v1.6.4-release.apk
 ```
+
+> **Release signing (`v1.6.4+`):** Official release APKs are signed with the project's production release certificate (`SHA-256: 56:58:D6:5E:CB:0B:C3:44:DA:9F:DF:59:94:77:25:8F:9B:1F:54:32:8B:AC:67:63:11:EF:47:D6:4B:DA:5A:7F`) and shipped with `SHA256SUMS.txt`. If upgrading from the older debug-signed `v1.6.3`, uninstall `v1.6.3` once before installing `v1.6.4`.
 
 ### Quick Setup
 
@@ -182,7 +186,7 @@ The project uses **AGP 8.11.0**, **Kotlin 1.9.22**, `compileSdk 36`, `targetSdk 
 
 `assembleRelease` always produces an installable APK: it signs with a private release keystore when `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD` Gradle properties are set (for example in `~/.gradle/gradle.properties` or GitHub Actions secrets), and falls back to the debug keystore otherwise. Never commit a private keystore to the repository.
 
-On Termux or on-device Android toolchains without the wrapper, an installed `gradle` (8.14+) works identically. The [GitHub Actions CI workflow](.github/workflows/build.yml) runs unit tests and builds both APKs on every push and pull request to `main`, and automatically attaches `ShizukuAutoStart-v<version>-debug.apk` and `ShizukuAutoStart-v<version>-release.apk` to releases on `v*` tags.
+On Termux or on-device Android toolchains without the wrapper, an installed `gradle` (8.14+) works identically. The [GitHub Actions CI workflow](.github/workflows/build.yml) runs unit tests and builds both APKs on every push and pull request to `main`, signs production release APKs when signing secrets are configured, and attaches `ShizukuAutoStart-v<version>-release.apk`, `ShizukuAutoStart-v<version>-debug.apk`, and `ShizukuAutoStart-v<version>-SHA256SUMS.txt` to releases on `v*` tags.
 
 ---
 
@@ -204,8 +208,11 @@ app/
   src/test/java/...       Unit tests for Shizuku fork action discovery and token gating
 .github/
   ISSUE_TEMPLATE/         Bug report and feature request templates
-  workflows/build.yml     CI workflow: unit tests + debug/release APK builds & releases
-docs/screenshots/         README banner and real-device screenshots
+  workflows/build.yml     CI workflow: unit tests + signed debug/release APKs & SHA-256 checksums
+  workflows/pages.yml     GitHub Pages workflow for the project landing site
+fastlane/                 Fastlane metadata (descriptions, changelogs, icon, featureGraphic, screenshots)
+site/                     Static GitHub Pages landing site (SEO, Open Graph, JSON-LD, sitemap)
+docs/screenshots/         README hero banner and real-device screenshots
 ```
 
 ---
@@ -215,14 +222,17 @@ docs/screenshots/         README banner and real-device screenshots
 Shizuku Auto Start is completely local and offline:
 - **Zero `INTERNET` permission** in `AndroidManifest.xml`
 - **No analytics, no tracking, no ads**
+- **No encrypted Google Play dependency metadata** (`dependenciesInfo` disabled in `app/build.gradle`)
 - All configuration (enabled switch, watcher preference, optional auth token, theme choice) stays strictly in the app's private `SharedPreferences`.
 
-For vulnerability reporting, see [SECURITY.md](SECURITY.md).
+For signing certificate verification and vulnerability reporting, see [SECURITY.md](SECURITY.md).
 
 ---
 
-## Contributing & Changelog
+## Community, Contributing & Changelog
 
+- Share your OEM compatibility experience or ask setup questions in **[GitHub Discussions](https://github.com/Shroud15/ShizukuAutoStart/discussions)**.
+- Visit the project landing page at **[shroud15.github.io/ShizukuAutoStart](https://shroud15.github.io/ShizukuAutoStart/)**.
 - See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 - See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 

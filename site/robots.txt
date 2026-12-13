@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shroud15.github.io/ShizukuAutoStart/sitemap.xml

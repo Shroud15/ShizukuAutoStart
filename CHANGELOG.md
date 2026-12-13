@@ -5,6 +5,21 @@ All notable changes to **Shizuku Auto Start** (no-root Android autostart & watch
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.4] - 2026-12-13
+
+### Added
+- **Production-signed release APKs** via GitHub Actions release keystore signing and attached `SHA256SUMS.txt` checksums for every tagged release.
+- **Fastlane metadata** (`fastlane/metadata/android/en-US/`) including descriptions, changelogs, 512×512 app icon, 1024×500 feature graphic, and phone screenshots for IzzyOnDroid / F-Droid / Obtainium compatibility.
+- **GitHub Pages landing site** (`site/` + `.github/workflows/pages.yml`) with structured metadata, screenshots, OEM tips, and one-tap Obtainium install link.
+
+### Changed
+- Disabled Google Play's encrypted `dependenciesInfo` signing block (`includeInApk = false`, `includeInBundle = false`) in `app/build.gradle` for clean FOSS binary verification.
+- Redesigned repository hero banner using the exact adaptive launcher icon vector art.
+- Updated repository documentation, issue templates, and OEM troubleshooting guides.
+- versionCode 11, versionName 1.6.4.
+
+> **Upgrade note:** Because `v1.6.4` is the first release signed with the production release certificate (replacing the debug key used in `v1.6.3`), users upgrading from `v1.6.3` should uninstall `v1.6.3` once before installing `v1.6.4`.
+
 ## [1.6.3] - 2026-11-25
 
 ### Changed

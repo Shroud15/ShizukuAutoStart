@@ -1,0 +1,3 @@
+• Token save button stays on "Saved" until the token field is edited again.
+• Refined live status lamp with a crisp solid opaque rim.
+• Updated 3D-shaded adaptive launcher icon with closed restart ring.
